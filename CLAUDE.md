@@ -478,6 +478,24 @@ Vorlage ist Anigosha, dort seit August 2026 im Store.
 - Kein Konto: RevenueCat vergibt eine anonyme Kennung, „Käufe wiederherstellen“
   holt den Kauf über das Store-Konto zurück (Apple verlangt den Knopf, 3.1.1).
 
+## AdMob: Store-Verknüpfung (05./06.12.2026)
+
+Josef sah in AdMob bei LoonPop kein Icon und in der App keine Werbung/kein Video. Ursache: Beide
+AdMob-Apps waren seit dem Anlegen (04.10.2026) **nicht mit dem Store verknüpft**, damit stand die
+Auslieferung auf „begrenzt“. Code, IDs und `app-ads.txt` waren in Ordnung.
+Am 05./06.12.2026 verknüpft: Android (`at.gallab.loonpop`, nicht den „(Windows PC)“-Eintrag)
+und iOS (App-Store-ID **6818854983**), beide „Überprüft“. Danach prüft Google noch 2–3 Tage die
+Auslieferung und schickt eine Mail.
+- ⚠ Direkt nach dem Verknüpfen meldet AdMob „konnte nicht bestätigt werden“ (app-ads.txt), weil
+  Google die Datei noch nicht abgerufen hat. Einen Tag später in der App-Zeile **Verify app** →
+  **Nach Updates suchen**, dann geht es durch. Kein Update nötig.
+- ⚠ Die Unterdomain `loonpop.almaz6380.workers.dev` als Website reicht AdMob (Android und iOS sind
+  damit überprüft). Am 06.12. vermutete ich das Gegenteil und bereitete 1.1.2 mit anderer
+  Marketing-URL vor; zurückgenommen, nichts eingereicht.
+- iOS findet die AdMob-Suche besser über `https://apps.apple.com/app/id<ID>` als über die Bundle-ID.
+- Am selben Tag für FixTheMix iOS 1.1.6 eingereicht, nur um die fehlende Marketing-URL zu setzen
+  (Repo `almaz6380/fixthemix`). Ohne Website im Store kann AdMob nie bestätigen.
+
 ## Version 1.1.1 (27.11.2026): neue Steuerung
 
 Android versionCode 4, iOS Build 4. Inhalt: Regel 1b (der Ballon folgt dem Finger, das Gebläse

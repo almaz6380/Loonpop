@@ -42,14 +42,6 @@ WURZEL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SEITE = 'https://loonpop.almaz6380.workers.dev'
 DATENSCHUTZ_URL = f'{SEITE}/datenschutz.html'
 SUPPORT_URL = f'{SEITE}/impressum.html'
-# ⚠ Die Marketing-URL ist die „Entwickler-Website“, auf der AdMob die app-ads.txt
-# sucht, und zwar auf der Stammdomain (öffentliches Suffix + 1). workers.dev ist
-# ein öffentliches Suffix, für loonpop.almaz6380.workers.dev sucht Google also auf
-# almaz6380.workers.dev, und dort liegt nichts. Deshalb blieb LoonPop iOS am
-# 06.12.2026 auf „Überprüfung nötig“, während Android schon
-# überprüft war. Die Datei mit pub-8860791993288062 liegt auf almaz6380.github.io,
-# wie bei Anigosha und Mahjong Royale. Gilt erst ab der nächsten Version.
-MARKETING_URL = 'https://almaz6380.github.io'
 
 # Nur iPhone: TARGETED_DEVICE_FAMILY = 1, also verlangt Apple keine iPad-Bilder.
 BILD_TYP = 'APP_IPHONE_67'
@@ -208,7 +200,7 @@ def setze_texte(tok):
         _abgleichen(tok, 'appStoreVersionLocalizations', da.get(lc),
                     {'locale': lc, 'description': t['description'], 'keywords': t['keywords'],
                      'promotionalText': t['promotionalText'], 'supportUrl': SUPPORT_URL,
-                     'marketingUrl': MARKETING_URL,
+                     'marketingUrl': SEITE,
                      # „Neu in dieser Version“ ist ab dem ersten Update Pflicht, je Sprache;
                      # bei 1.0 weist Apple das Feld ab.
                      **({'whatsNew': t['whatsNew']} if t.get('whatsNew') and erstes is False else {})},

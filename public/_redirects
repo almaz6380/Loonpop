@@ -1,0 +1,6 @@
+# Die Browser-Version des Spiels läuft auf WELLapps (dort mit Werbung).
+# 302, damit es umkehrbar bleibt. Rechtstexte, app-ads.txt, Bilder usw.
+# sind echte Dateien und bleiben unberührt. Andere Pfade, die index.html
+# bekommen (single-page-application), leitet ein Skript in index.html um.
+/            https://wellapps.app/spiel/6  302
+/index.html  https://wellapps.app/spiel/6  302

@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="de">
   <head>
+    <script>
+      // Browser-Version → WELLapps (Josef, 07.12.2026). Nur auf der eigenen
+      // Web-Adresse, nie in der App (capacitor://, localhost), nie in Vorschauen
+      // und nie auf Rechts-/Pflichtseiten. "/" leitet schon public/_redirects um.
+      (function () {
+        var c = window.Capacitor;
+        if (location.hostname !== 'loonpop.almaz6380.workers.dev') return;
+        if (c && c.isNativePlatform && c.isNativePlatform()) return;
+        if (/^\/(\.well-known|datenschutz|impressum|privacy|terms|agb|support|hilfe|kontakt|contact|loeschen|delete|links?|get|app|download|tiktok|ads\.txt|app-ads|robots|sitemap)/i.test(location.pathname)) return;
+        location.replace('https://wellapps.app/spiel/6');
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

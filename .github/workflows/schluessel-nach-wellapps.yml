@@ -1,11 +1,11 @@
-# Kopiert die Store-Schluessel aus diesem Repo nach almaz6380/wellapps-app (08.12.2026).
+# Kopiert die Store-Schluessel aus diesem Repo nach almaz6380/wellapps.app (08.12.2026).
 # Wie damals anigosha -> loonpop: Secrets lassen sich nicht auslesen, nur ein Lauf HIER sieht sie
 # und traegt sie dort mit einem Token ein.
 # Einmal noetig: Secret WELLAPPS_APP_TOKEN in diesem Repo = fein granulares GitHub-Token,
-# nur fuer almaz6380/wellapps-app, Recht "Secrets: Read and write".
-# Nicht kopiert: IOS_PROVISIONING_PROFILE_BASE64 (gehoert zu einer anderen App; wellapps-app holt
+# nur fuer almaz6380/wellapps.app, Recht "Secrets: Read and write".
+# Nicht kopiert: IOS_PROVISIONING_PROFILE_BASE64 (gehoert zu einer anderen App; wellapps.app holt
 # sein Profil beim Bauen ueber die API). Nur von Hand. Die Werte erscheinen nie im Protokoll.
-name: Schluessel nach wellapps-app
+name: Schluessel nach wellapps.app
 
 on:
   workflow_dispatch:
@@ -44,9 +44,9 @@ jobs:
               echo "  fehlt hier, uebersprungen: $name"
               continue
             fi
-            printf '%s' "$wert" | gh secret set "$name" -R almaz6380/wellapps-app
+            printf '%s' "$wert" | gh secret set "$name" -R almaz6380/wellapps.app
             echo "  eingetragen: $name"
           done
           echo
           echo "Jetzt in loonpop vorhanden:"
-          gh secret list -R almaz6380/wellapps-app | awk '{print "  " $1}'
+          gh secret list -R almaz6380/wellapps.app | awk '{print "  " $1}'

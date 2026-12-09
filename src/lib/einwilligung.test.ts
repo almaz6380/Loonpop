@@ -71,3 +71,10 @@ test('fehlende Angabe gilt als nicht erlaubt', () => {
   assert.equal(darfAnzeigenAnfragen(null), false);
   assert.equal(darfAnzeigenAnfragen({ status: 'OBTAINED' }), false);
 });
+
+test('iOS, Tracking abgelehnt: kein zweites Fenster, keine Anzeige (Apple 5.1.1(iv))', async () => {
+  const p = plugin(NOETIG, ERTEILT);
+  const r = await einwilligungUndStart(p, true, false, false);
+  assert.deepEqual(p.ablauf, ['status', 'start']);
+  assert.equal(r.darfAnfragen, false);
+});

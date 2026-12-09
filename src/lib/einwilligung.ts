@@ -67,12 +67,16 @@ export async function einwilligungUndStart(
   plugin: EinwilligungsPlugin,
   ios: boolean,
   testanzeigen: boolean,
+  // Apple 5.1.1(iv): Wer auf iOS die Tracking-Frage abgelehnt hat, bekommt kein
+  // zweites Einwilligungsfenster (Weltgeschichte, Ablehnung 01.12.2026). Der
+  // Status bleibt dann REQUIRED -> keine Anzeige, bis er selbst zustimmt.
+  formularErlaubt = true,
 ): Promise<EinwilligungsErgebnis> {
   let info = await infoHolen(plugin);
   const formularNoetig = Boolean(info?.isConsentFormAvailable && info?.status === 'REQUIRED');
   if (formularNoetig && !ios) info = await formularZeigen(plugin, info);
   await plugin.initialize({ initializeForTesting: testanzeigen });
-  if (formularNoetig && ios) info = await formularZeigen(plugin, info);
+  if (formularNoetig && ios && formularErlaubt) info = await formularZeigen(plugin, info);
   const darfAnfragen = darfAnzeigenAnfragen(info);
   if (!darfAnfragen) console.warn('UMP erlaubt (noch) keine Anzeigen — Werbung bleibt aus.');
   return { darfAnfragen, datenschutzOptionen: info?.privacyOptionsRequirementStatus ?? null };

@@ -103,18 +103,20 @@ export function setzeWerbefrei(frei: boolean) {
   if (frei) void bannerWeg();
 }
 
-async function warteAufTrackingAntwort(AdMob: AdMobPlugin) {
-  if (Capacitor.getPlatform() !== 'ios') return;
+/** Wartet auf die ATT-Antwort. Liefert, ob Tracking erlaubt ist (Android: immer true). */
+async function warteAufTrackingAntwort(AdMob: AdMobPlugin): Promise<boolean> {
+  if (Capacitor.getPlatform() !== 'ios') return true;
   // Hoechstens ~6 s: Eine haengende Abfrage darf die Werbung nicht blockieren.
   for (let i = 0; i < 20; i += 1) {
     try {
       const { status } = await AdMob.trackingAuthorizationStatus();
-      if (status !== 'notDetermined') return;
+      if (status !== 'notDetermined') return status === 'authorized';
     } catch {
-      return;
+      return false;
     }
     await new Promise((r) => setTimeout(r, 300));
   }
+  return false;
 }
 
 export function starteWerbung(): Promise<void> {
@@ -123,11 +125,11 @@ export function starteWerbung(): Promise<void> {
     try {
       const { AdMob, BannerAdPluginEvents } = await import('@capacitor-community/admob');
       zugang = { AdMob };
-      await warteAufTrackingAntwort(AdMob);
+      const trackingErlaubt = await warteAufTrackingAntwort(AdMob);
       // DSGVO-Einwilligung (UMP) und Start, Reihenfolge je Plattform in
       // einwilligung.ts. ⚠ Der Dialog erscheint nur, wenn in AdMob unter
       // „Datenschutz & Mitteilungen“ eine Nachricht VEROEFFENTLICHT ist.
-      const ergebnis = await einwilligungUndStart(AdMob, Capacitor.getPlatform() === 'ios', MIT_TESTANZEIGEN);
+      const ergebnis = await einwilligungUndStart(AdMob, Capacitor.getPlatform() === 'ios', MIT_TESTANZEIGEN, trackingErlaubt);
       darfAnfragen = ergebnis.darfAnfragen;
       datenschutzOptionen = ergebnis.datenschutzOptionen;
       await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (g) => {

@@ -26,6 +26,8 @@
 
 import { Capacitor } from '@capacitor/core';
 
+import { darfAnzeigenAnfragen, einwilligungUndStart } from './einwilligung.ts';
+
 import { geplatzt, neuerTakt, videoGesehen, weiter, type Takt } from './werbetakt.ts';
 
 const MIT_TESTANZEIGEN = false;
@@ -81,7 +83,10 @@ type AdMobPlugin = typeof import('@capacitor-community/admob')['AdMob'];
  * `.then` nie aufloest (Anigosha, „Kauf haengt“, Build 1–10).
  */
 let zugang: { AdMob: AdMobPlugin } | null = null;
+/** Das SDK ist gestartet. */
 let bereit = false;
+/** UMP erlaubt Anzeigen (`canRequestAds`). Ohne das keine Anzeige, seit 09.12.2026. */
+let darfAnfragen = false;
 let werbefrei = false;
 let initLauf: Promise<void> | null = null;
 let datenschutzOptionen: string | null = null;
@@ -119,16 +124,12 @@ export function starteWerbung(): Promise<void> {
       const { AdMob, BannerAdPluginEvents } = await import('@capacitor-community/admob');
       zugang = { AdMob };
       await warteAufTrackingAntwort(AdMob);
-      await AdMob.initialize({ initializeForTesting: MIT_TESTANZEIGEN });
-      // DSGVO-Einwilligung (UMP). ⚠ Der Dialog erscheint nur, wenn in AdMob
-      // unter „Datenschutz & Mitteilungen“ eine Nachricht VEROEFFENTLICHT ist.
-      try {
-        const info = await AdMob.requestConsentInfo();
-        datenschutzOptionen = info.privacyOptionsRequirementStatus ?? null;
-        if (info.isConsentFormAvailable && info.status === 'REQUIRED') await AdMob.showConsentForm();
-      } catch (e) {
-        console.warn('Einwilligung fehlgeschlagen:', e);
-      }
+      // DSGVO-Einwilligung (UMP) und Start, Reihenfolge je Plattform in
+      // einwilligung.ts. ⚠ Der Dialog erscheint nur, wenn in AdMob unter
+      // „Datenschutz & Mitteilungen“ eine Nachricht VEROEFFENTLICHT ist.
+      const ergebnis = await einwilligungUndStart(AdMob, Capacitor.getPlatform() === 'ios', MIT_TESTANZEIGEN);
+      darfAnfragen = ergebnis.darfAnfragen;
+      datenschutzOptionen = ergebnis.datenschutzOptionen;
       await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (g) => {
         bannerHoehe = g.height;
         hoehenHoerer.forEach((f) => f(bannerHoehe));
@@ -143,7 +144,7 @@ export function starteWerbung(): Promise<void> {
 }
 
 async function bannerHin() {
-  if (!bereit || !zugang || werbefrei || bannerSteht) return;
+  if (!bereit || !darfAnfragen || !zugang || werbefrei || bannerSteht) return;
   const { BannerAdPosition, BannerAdSize } = await import('@capacitor-community/admob');
   try {
     await zugang.AdMob.showBanner({
@@ -194,7 +195,7 @@ export function platzerGezaehlt() {
  * im Hintergrund). Die Bewertungsbitte richtet sich danach (bewertung.ts).
  */
 export function vielleichtVollbild(): boolean {
-  const r = weiter(takt, Date.now(), werbefrei || !bereit);
+  const r = weiter(takt, Date.now(), werbefrei || !bereit || !darfAnfragen);
   takt = r.takt;
   if (!r.zeigen || !zugang) return false;
   const { AdMob } = zugang;
@@ -255,7 +256,7 @@ export async function zeigeBelohnungsvideo(): Promise<VideoErgebnis> {
 
   try {
     await starteWerbung();
-    if (!bereit || !zugang) return 'unavailable';
+    if (!bereit || !darfAnfragen || !zugang) return 'unavailable';
     const { AdMob } = zugang;
     const { RewardAdPluginEvents } = await import('@capacitor-community/admob');
     griffe.push(await AdMob.addListener(RewardAdPluginEvents.Showed, () => { gezeigt = true; }));
@@ -305,4 +306,12 @@ export async function einwilligungAendern() {
   } catch (e) {
     console.warn('Datenschutz-Optionen fehlgeschlagen:', e);
   }
+  // Nach der neuen Wahl gilt deren `canRequestAds`.
+  try {
+    darfAnfragen = darfAnzeigenAnfragen(await zugang.AdMob.requestConsentInfo());
+  } catch {
+    darfAnfragen = false;
+  }
+  if (!darfAnfragen) await bannerWeg();
+  else if (bannerGewuenscht) await bannerHin();
 }

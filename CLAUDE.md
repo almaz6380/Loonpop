@@ -449,6 +449,7 @@ selbst tun muss (Konten, Profile, Secrets) und die Antworten für die Formulare.
 
 Vorlage ist Anigosha, dort seit August 2026 im Store.
 
+- Anzeigen nur nach abgeschlossener Einwilligung und canRequestAds (seit 09.12.2026); Ablauf in `einwilligung.ts` (iOS: Status → initialize → Formular), Tests dazu.
 - **Wann Werbung kommt**, steht in `werbetakt.ts` (rein, mit Tests): Vollbild
   nur nach jedem 3. Platzen, frühestens 90 s nach der letzten, und erst beim
   Tippen auf „Nochmal“/„Level“, nie im Moment des Platzens. Banner nur im Menü,

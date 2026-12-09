@@ -30,10 +30,9 @@ versionCode 1, iOS Build 1) · nur Hochformat · nur iPhone (kein iPad)
 
 ⚠ Die Seiten sind erst erreichbar, wenn dieser Stand in `main` ist.
 
-⚠ **Kontakt-E-Mail:** In den Rechtstexten steht vorerst `anigosha@wellbooked.at`
-(die Adresse aus Anigosha). Soll loonpop eine eigene bekommen, ändere sie in
-`scripts/rechtstexte.py` und erzeuge die Seiten neu. Dieselbe Adresse gehört
-in beide Konsolen.
+⚠ **Kontakt-E-Mail:** Seit 09.12.2026 steht in den Rechtstexten `63almaz80@gmail.com`
+(vorher die Adresse aus Anigosha). Andere Adresse? In `scripts/rechtstexte.py` ändern und
+die Seiten neu erzeugen. Dieselbe Adresse gehört in beide Konsolen.
 
 ## Einmal einrichten
 
